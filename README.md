@@ -105,6 +105,14 @@ To retrain from the published extracted pose sequences:
 python -m src.train_model --data artifacts/urfd/pose_sequences.npz
 ```
 
+Annotated outputs from held-out fall and daily-activity clips are also published in [`artifacts/urfd/demo/`](./artifacts/urfd/demo/). To render another result video locally from an authorized source clip:
+
+```powershell
+python -m src.render_result --source data/raw/fall/fall-02-cam0.mp4 --model artifacts/urfd/urfd_fall_detector.joblib --output reports/fall-result.mp4
+```
+
+The renderer samples at the model's training rate, overlays the pose and fall probability, and writes an MP4. Rendered examples derived from URFD are provided under the dataset's attribution and non-commercial ShareAlike terms.
+
 ## Run the trained model
 
 Train a model first, then start with the default webcam:

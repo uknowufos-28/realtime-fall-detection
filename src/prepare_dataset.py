@@ -147,7 +147,13 @@ def main() -> None:
         minimum_valid_fraction=args.minimum_valid_fraction,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(args.output, X=features, y=labels, groups=groups)
+    np.savez_compressed(
+        args.output,
+        X=features,
+        y=labels,
+        groups=groups,
+        sample_fps=np.asarray(args.sample_fps, dtype=np.float32),
+    )
     print(f"Saved {len(labels)} sequences to {args.output}")
     print(f"Class counts: non_fall={np.sum(labels == 0)}, fall={np.sum(labels == 1)}")
 

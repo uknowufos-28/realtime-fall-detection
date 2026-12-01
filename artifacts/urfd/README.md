@@ -28,6 +28,17 @@ https://fenix.ur.edu.pl/~mkepski/ds/uf.html
   frame, labels, and source-video group identifiers.
 - `urfd_fall_detector.joblib`: Random Forest model bundle for live inference.
 - `evaluation.json`: clip-grouped held-out metrics and exact source-video split.
+- `demo/fall-02-detected.mp4`: rendered output from a held-out fall clip; peak
+  fall probability 0.763 and event confirmed.
+- `demo/adl-10-no-fall.mp4`: rendered output from a held-out daily activity
+  clip; peak fall probability 0.458 and no event confirmed.
+
+The MP4 examples are annotated results rendered from the official URFD video
+clips, not original/unmodified clips. They were evaluated with the published
+model, sampling at 10 fps and using a 0.5 probability threshold and 0.7-second
+confirmation period. Source clips and their class labels were part of the
+held-out set; inspect `evaluation.json` for the split and video-level results.
+The text overlay contains dataset attribution and the CC BY-NC-SA 4.0 notice.
 
 Metrics are from a single split of a small, controlled dataset. This model is a
 research prototype, not a safety device or clinically validated system.

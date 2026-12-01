@@ -77,7 +77,13 @@ def main() -> None:
         args.seed,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(args.output, X=features, y=labels, groups=groups)
+    np.savez_compressed(
+        args.output,
+        X=features,
+        y=labels,
+        groups=groups,
+        sample_fps=np.asarray(10.0, dtype=np.float32),
+    )
     print(
         f"Saved {len(labels)} SYNTHETIC sequences to {args.output}; "
         f"do not use synthetic results as real-world accuracy"

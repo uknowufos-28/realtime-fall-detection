@@ -58,6 +58,7 @@ def train_and_evaluate(
     test_size: float = 0.25,
     random_state: int = 42,
     n_estimators: int = 200,
+    sample_fps: float = 10.0,
 ) -> Tuple[Dict[str, object], Dict[str, object]]:
     if features.ndim != 3 or features.shape[2] != FEATURE_COUNT:
         raise ValueError(f"Expected features shaped (samples, frames, {FEATURE_COUNT})")
@@ -65,6 +66,8 @@ def train_and_evaluate(
         raise ValueError("Feature, label, and group sample counts must match")
     if features.shape[1] < 2:
         raise ValueError("Each sequence must contain at least two frames")
+    if sample_fps <= 0.0:
+        raise ValueError("sample_fps must be positive")
     if not np.isfinite(features).all():
         raise ValueError("Features contain NaN or infinite values")
 
@@ -128,6 +131,7 @@ def train_and_evaluate(
         "model": classifier,
         "sequence_length": int(features.shape[1]),
         "feature_count": FEATURE_COUNT,
+        "sample_fps": float(sample_fps),
         "classes": {"non_fall": 0, "fall": 1},
         "positive_threshold": positive_threshold,
     }
@@ -150,6 +154,7 @@ def main() -> None:
 
     with np.load(args.data, allow_pickle=False) as data:
         features, labels, groups = data["X"], data["y"], data["groups"]
+        sample_fps = float(data["sample_fps"].item()) if "sample_fps" in data else 10.0
     bundle, report = train_and_evaluate(
         features,
         labels,
@@ -157,6 +162,7 @@ def main() -> None:
         test_size=args.test_size,
         random_state=args.seed,
         n_estimators=args.trees,
+        sample_fps=sample_fps,
     )
     args.model_out.parent.mkdir(parents=True, exist_ok=True)
     args.report_out.parent.mkdir(parents=True, exist_ok=True)

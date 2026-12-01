@@ -91,7 +91,19 @@ The pipeline was run on all 70 official camera-0 clips using 20-frame sequences 
 | Sequence-level confusion matrix (actual rows; predicted columns) | `[[78, 0], [5, 15]]` |
 | Video-level accuracy (max sequence probability, 0.5 threshold) | 100.0% (15 held-out videos) |
 
-This is one clip-grouped split of a small, controlled dataset, not a subject-independent or clinical validation. In particular, at the standard 0.5 threshold the sequence-level model missed 5 of 20 held-out fall windows, and 13 fall clips supplied no usable sequences. The video-level result uses maximum probability across each clip and has only six held-out fall videos; it must not be interpreted as generalization accuracy. Add diverse, independently recorded data and validate on a separate deployment-like cohort before drawing conclusions. The report and trained model are generated under ignored local `reports/` and `models/` directories and are not committed with this code.
+This is one clip-grouped split of a small, controlled dataset, not a subject-independent or clinical validation. In particular, at the standard 0.5 threshold the sequence-level model missed 5 of 20 held-out fall windows, and 13 fall clips supplied no usable sequences. The video-level result uses maximum probability across each clip and has only six held-out fall videos; it must not be interpreted as generalization accuracy. Add diverse, independently recorded data and validate on a separate deployment-like cohort before drawing conclusions.
+
+The trained model, pose sequences, and exact evaluation report for this run are published in [`artifacts/urfd/`](./artifacts/urfd/). These derived artifacts are shared under the dataset's CC BY-NC-SA 4.0 terms with attribution; the original videos are not included. The report records the source-video split and metrics. To rerun inference with the published model:
+
+```powershell
+python -m src.live_demo --model artifacts/urfd/urfd_fall_detector.joblib --source 0
+```
+
+To retrain from the published extracted pose sequences:
+
+```powershell
+python -m src.train_model --data artifacts/urfd/pose_sequences.npz
+```
 
 ## Run the trained model
 

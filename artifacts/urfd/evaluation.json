@@ -1,0 +1,143 @@
+{
+  "test_sequences": 98,
+  "train_source_videos": [
+    "fall/fall-03-cam0.mp4",
+    "fall/fall-04-cam0.mp4",
+    "fall/fall-07-cam0.mp4",
+    "fall/fall-09-cam0.mp4",
+    "fall/fall-10-cam0.mp4",
+    "fall/fall-12-cam0.mp4",
+    "fall/fall-13-cam0.mp4",
+    "fall/fall-14-cam0.mp4",
+    "fall/fall-24-cam0.mp4",
+    "fall/fall-28-cam0.mp4",
+    "fall/fall-30-cam0.mp4",
+    "non_fall/adl-01-cam0.mp4",
+    "non_fall/adl-02-cam0.mp4",
+    "non_fall/adl-03-cam0.mp4",
+    "non_fall/adl-04-cam0.mp4",
+    "non_fall/adl-05-cam0.mp4",
+    "non_fall/adl-06-cam0.mp4",
+    "non_fall/adl-07-cam0.mp4",
+    "non_fall/adl-08-cam0.mp4",
+    "non_fall/adl-09-cam0.mp4",
+    "non_fall/adl-12-cam0.mp4",
+    "non_fall/adl-13-cam0.mp4",
+    "non_fall/adl-16-cam0.mp4",
+    "non_fall/adl-17-cam0.mp4",
+    "non_fall/adl-19-cam0.mp4",
+    "non_fall/adl-20-cam0.mp4",
+    "non_fall/adl-21-cam0.mp4",
+    "non_fall/adl-22-cam0.mp4",
+    "non_fall/adl-23-cam0.mp4",
+    "non_fall/adl-24-cam0.mp4",
+    "non_fall/adl-25-cam0.mp4",
+    "non_fall/adl-26-cam0.mp4",
+    "non_fall/adl-28-cam0.mp4",
+    "non_fall/adl-30-cam0.mp4",
+    "non_fall/adl-32-cam0.mp4",
+    "non_fall/adl-33-cam0.mp4",
+    "non_fall/adl-34-cam0.mp4",
+    "non_fall/adl-35-cam0.mp4",
+    "non_fall/adl-36-cam0.mp4",
+    "non_fall/adl-37-cam0.mp4",
+    "non_fall/adl-38-cam0.mp4",
+    "non_fall/adl-40-cam0.mp4"
+  ],
+  "test_source_videos": [
+    "fall/fall-02-cam0.mp4",
+    "fall/fall-06-cam0.mp4",
+    "fall/fall-08-cam0.mp4",
+    "fall/fall-11-cam0.mp4",
+    "fall/fall-18-cam0.mp4",
+    "fall/fall-20-cam0.mp4",
+    "non_fall/adl-10-cam0.mp4",
+    "non_fall/adl-11-cam0.mp4",
+    "non_fall/adl-14-cam0.mp4",
+    "non_fall/adl-15-cam0.mp4",
+    "non_fall/adl-18-cam0.mp4",
+    "non_fall/adl-27-cam0.mp4",
+    "non_fall/adl-29-cam0.mp4",
+    "non_fall/adl-31-cam0.mp4",
+    "non_fall/adl-39-cam0.mp4"
+  ],
+  "confusion_matrix": [
+    [
+      78,
+      0
+    ],
+    [
+      5,
+      15
+    ]
+  ],
+  "classification_report": {
+    "non_fall": {
+      "precision": 0.9397590361445783,
+      "recall": 1.0,
+      "f1-score": 0.968944099378882,
+      "support": 78.0
+    },
+    "fall": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1-score": 0.8571428571428571,
+      "support": 20.0
+    },
+    "accuracy": 0.9489795918367347,
+    "macro avg": {
+      "precision": 0.9698795180722892,
+      "recall": 0.875,
+      "f1-score": 0.9130434782608696,
+      "support": 98.0
+    },
+    "weighted avg": {
+      "precision": 0.9520531104007869,
+      "recall": 0.9489795918367347,
+      "f1-score": 0.9461275193307136,
+      "support": 98.0
+    }
+  },
+  "roc_auc": 0.9974358974358974,
+  "test_videos": 15,
+  "video_level_aggregation": "maximum fall probability across each source video",
+  "video_level_decision_threshold": 0.5,
+  "video_level_confusion_matrix": [
+    [
+      9,
+      0
+    ],
+    [
+      0,
+      6
+    ]
+  ],
+  "video_level_classification_report": {
+    "non_fall": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 9.0
+    },
+    "fall": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 6.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 15.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 15.0
+    }
+  },
+  "video_level_roc_auc": 1.0
+}

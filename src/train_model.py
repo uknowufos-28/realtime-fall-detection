@@ -81,6 +81,18 @@ def train_and_evaluate(
     classifier.fit(x_train, labels[train_indices])
     predictions = classifier.predict(x_test)
     probabilities = classifier.predict_proba(x_test)[:, 1]
+    test_groups = groups[test_indices]
+    event_groups = np.unique(test_groups)
+    event_labels = np.asarray(
+        [labels[test_indices][test_groups == group][0] for group in event_groups],
+        dtype=np.int64,
+    )
+    event_probabilities = np.asarray(
+        [np.max(probabilities[test_groups == group]) for group in event_groups],
+        dtype=np.float64,
+    )
+    positive_threshold = 0.5
+    event_predictions = (event_probabilities >= positive_threshold).astype(np.int64)
 
     report: Dict[str, object] = {
         "test_sequences": int(len(test_indices)),
@@ -96,13 +108,28 @@ def train_and_evaluate(
             zero_division=0,
         ),
         "roc_auc": float(roc_auc_score(labels[test_indices], probabilities)),
+        "test_videos": int(len(event_groups)),
+        "video_level_aggregation": "maximum fall probability across each source video",
+        "video_level_decision_threshold": positive_threshold,
+        "video_level_confusion_matrix": confusion_matrix(
+            event_labels, event_predictions, labels=[0, 1]
+        ).tolist(),
+        "video_level_classification_report": classification_report(
+            event_labels,
+            event_predictions,
+            labels=[0, 1],
+            target_names=["non_fall", "fall"],
+            output_dict=True,
+            zero_division=0,
+        ),
+        "video_level_roc_auc": float(roc_auc_score(event_labels, event_probabilities)),
     }
     bundle: Dict[str, object] = {
         "model": classifier,
         "sequence_length": int(features.shape[1]),
         "feature_count": FEATURE_COUNT,
         "classes": {"non_fall": 0, "fall": 1},
-        "positive_threshold": 0.7,
+        "positive_threshold": positive_threshold,
     }
     return bundle, report
 

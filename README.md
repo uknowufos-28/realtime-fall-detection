@@ -38,19 +38,29 @@ This writes `models/fall_detector.joblib` and `reports/evaluation.json`. Do not 
 
 ## Train using real video
 
-Arrange videos by their clip-level label. Put multiple independent recordings in each class; the evaluation requires at least two source videos per class.
+The project supports the [UR Fall Detection Dataset (URFD)](https://fenix.ur.edu.pl/~mkepski/ds/uf.html), which provides 30 fall sequences and 40 activities of daily living. The official page states **CC BY-NC-SA 4.0** and non-commercial academic use; review those terms before downloading or using the data. Commercial use requires contacting the authors. Only the RGB camera-0 MP4 clips are downloaded by the helper:
+
+```powershell
+python -m src.download_urfd --accept-license
+```
+
+The `--accept-license` flag confirms that you reviewed the official terms. The clips are stored under `data/raw/` and are excluded from Git. Cite the dataset paper in any report or presentation:
+
+> Bogdan Kwolek and Michal Kepski, “Human fall detection on embedded platform using depth maps and wireless accelerometer,” *Computer Methods and Programs in Biomedicine*, 117(3), 489–501, 2014. https://doi.org/10.1016/j.cmpb.2014.09.005
+
+The expected layout is:
 
 ```text
 data/raw/
   fall/
-    fall_video_01.mp4
-    fall_video_02.mp4
+    fall-01-cam0.mp4
+    ...
   non_fall/
-    daily_activity_01.mp4
-    daily_activity_02.mp4
+    adl-01-cam0.mp4
+    ...
 ```
 
-Supported extensions: MP4, AVI, MOV, MKV, and WEBM.
+You may also supply your own properly licensed video clips in the same class-folder layout. Supported extensions: MP4, AVI, MOV, MKV, and WEBM.
 
 ```powershell
 python -m src.prepare_dataset --dataset data/raw --output data/processed/pose_sequences.npz
@@ -67,12 +77,34 @@ Each extracted sequence inherits the label of its source clip. For meaningful ev
 
 Training writes a reusable model bundle and a JSON report. The evaluation report lists the exact train/test video groups so the split can be audited. Adjust the test size and random seed with `--test-size` and `--seed`.
 
+### URFD training run
+
+The pipeline was run on all 70 official camera-0 clips using 20-frame sequences sampled at 10 fps, a stride of 5 frames, 200 Random Forest trees, and a 25% holdout split by source video. Pose quality filtering retained 351 sequences from 57 source videos (293 non-fall and 58 fall); 13 fall clips did not yield any valid pose windows under the current visibility filter. On the held-out split of 98 sequences, the run produced:
+
+| Metric | Result |
+|---|---:|
+| Sequence-level accuracy (0.5 decision threshold) | 94.9% |
+| Sequence-level fall precision (0.5 threshold) | 100.0% |
+| Sequence-level fall recall (0.5 threshold) | 75.0% |
+| Sequence-level fall F1 (0.5 threshold) | 85.7% |
+| Sequence-level ROC AUC | 0.997 |
+| Sequence-level confusion matrix (actual rows; predicted columns) | `[[78, 0], [5, 15]]` |
+| Video-level accuracy (max sequence probability, 0.5 threshold) | 100.0% (15 held-out videos) |
+
+This is one clip-grouped split of a small, controlled dataset, not a subject-independent or clinical validation. In particular, at the standard 0.5 threshold the sequence-level model missed 5 of 20 held-out fall windows, and 13 fall clips supplied no usable sequences. The video-level result uses maximum probability across each clip and has only six held-out fall videos; it must not be interpreted as generalization accuracy. Add diverse, independently recorded data and validate on a separate deployment-like cohort before drawing conclusions. The report and trained model are generated under ignored local `reports/` and `models/` directories and are not committed with this code.
+
 ## Run the trained model
 
 Train a model first, then start with the default webcam:
 
 ```powershell
 python -m src.live_demo --model models/fall_detector.joblib --source 0
+```
+
+For the trained URFD model, use:
+
+```powershell
+python -m src.live_demo --model models/urfd_fall_detector.joblib --source 0
 ```
 
 Use another webcam or a video file:
@@ -82,7 +114,7 @@ python -m src.live_demo --source 1
 python -m src.live_demo --source path\to\video.mp4
 ```
 
-The model's probability threshold defaults to `0.7`. Override it and tune temporal confirmation/recovery periods as needed:
+The trained bundle's probability threshold defaults to `0.5`. Override it and tune temporal confirmation/recovery periods as needed:
 
 ```powershell
 python -m src.live_demo --threshold 0.8 --confirmation-seconds 0.7 --recovery-seconds 1.5

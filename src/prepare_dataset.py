@@ -102,23 +102,23 @@ def collect_dataset(
     labels: List[int] = []
     groups: List[str] = []
     pose = mp.solutions.pose
-    with pose.Pose(
-        static_image_mode=False,
-        model_complexity=1,
-        min_detection_confidence=0.5,
-        min_tracking_confidence=0.5,
-    ) as pose_model:
-        for video_path, label in video_files:
+    for video_path, label in video_files:
+        with pose.Pose(
+            static_image_mode=False,
+            model_complexity=1,
+            min_detection_confidence=0.5,
+            min_tracking_confidence=0.5,
+        ) as pose_model:
             rows = extract_video(video_path, sample_fps, pose_model)
-            windows = make_windows(rows, sequence_length, stride, minimum_valid_fraction)
-            if not windows:
-                print(f"Skipping {video_path}: no valid pose windows")
-                continue
-            group = video_path.relative_to(dataset_root).as_posix()
-            all_windows.extend(windows)
-            labels.extend([label] * len(windows))
-            groups.extend([group] * len(windows))
-            print(f"{group}: {len(windows)} windows")
+        windows = make_windows(rows, sequence_length, stride, minimum_valid_fraction)
+        if not windows:
+            print(f"Skipping {video_path}: no valid pose windows")
+            continue
+        group = video_path.relative_to(dataset_root).as_posix()
+        all_windows.extend(windows)
+        labels.extend([label] * len(windows))
+        groups.extend([group] * len(windows))
+        print(f"{group}: {len(windows)} windows")
 
     if not all_windows:
         raise ValueError("No valid pose windows were extracted from the dataset")

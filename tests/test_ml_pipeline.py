@@ -101,6 +101,8 @@ def test_synthetic_dataset_can_train_evaluate_and_predict():
     assert bundle["model"].predict_proba(sample).shape == (1, 2)
     assert report["test_sequences"] > 0
     assert sum(map(sum, report["confusion_matrix"])) == report["test_sequences"]
+    assert report["test_videos"] == len(report["test_source_videos"])
+    assert sum(map(sum, report["video_level_confusion_matrix"])) == report["test_videos"]
     assert set(report["train_source_videos"]).isdisjoint(report["test_source_videos"])
 
 
